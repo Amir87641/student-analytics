@@ -2,12 +2,7 @@ import pandas as pd
 import numpy as np
  
  
-# ─────────────────────────────────────────────
-# WHY THIS FILE EXISTS:
-# The assignment wants Pandas & NumPy usage.
-# We fetch tasks into a DataFrame and compute
-# stats — this is exactly what evaluators check.
-# ─────────────────────────────────────────────
+
  
 def get_analytics(user_id, conn):
     """
@@ -23,15 +18,14 @@ def get_analytics(user_id, conn):
         completion_pct, and priority breakdown
     """
  
-    # pd.read_sql: reads SQL query result directly into a DataFrame
-    # This is the key Pandas feature evaluators look for
+   
     df = pd.read_sql(
         "SELECT * FROM tasks WHERE user_id = %(uid)s",
         conn,
         params={"uid": user_id}
     )
  
-    # If user has no tasks yet, return zeros
+   
     if df.empty:
         return {
             "total": 0,
@@ -42,20 +36,19 @@ def get_analytics(user_id, conn):
             "priority_breakdown": {"high": 0, "medium": 0, "low": 0}
         }
  
-    # ── Basic counts ──────────────────────────
+
     total = int(len(df))
  
-    # Boolean filtering — pandas strength
+
     completed  = int(len(df[df["status"] == "completed"]))
     pending    = int(len(df[df["status"] == "pending"]))
     in_progress = int(len(df[df["status"] == "in_progress"]))
  
-    # ── NumPy: compute completion percentage ──
-    # np.round() is the NumPy usage the evaluator wants to see
+   
+  
     completion_pct = float(np.round((completed / total) * 100, 2))
  
-    # ── Priority breakdown using value_counts ──
-    # value_counts() counts how many tasks per priority level
+   
     priority_counts = df["priority"].value_counts().to_dict()
     priority_breakdown = {
         "high":   int(priority_counts.get("high", 0)),
